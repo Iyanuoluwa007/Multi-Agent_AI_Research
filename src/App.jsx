@@ -8,7 +8,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
      LIVE  — real arXiv search + Claude or OpenAI API agents
    
    Providers:
-     Claude  (Anthropic)  — claude-sonnet-4-20250514
+     Claude  (Anthropic)  — claude-sonnet-5-6
      OpenAI  (GPT)        — gpt-4o
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -42,15 +42,16 @@ async function searchArxiv(query, max = 8) {
 }
 
 // ── LLM API Callers ─────────────────────────────────────────────
+// Sonnet 5.6 always thinks first and thinking counts toward max_tokens, so leave room for it.
 async function callClaude(key, sys, msg, maxTok = 4096) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method:"POST",
     headers:{ "Content-Type":"application/json", "x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
-    body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:maxTok, system:sys, messages:[{role:"user",content:msg}] }),
+    body: JSON.stringify({ model:"claude-sonnet-5-6", max_tokens:maxTok + 8000, output_config:{effort:"low"}, system:sys, messages:[{role:"user",content:msg}] }),
   });
   if (!r.ok) throw new Error(`Claude ${r.status}: ${(await r.text()).slice(0,150)}`);
   const d = await r.json();
-  return d.content?.[0]?.text || "";
+  return (d.content || []).filter(b => b.type === "text").map(b => b.text).join("");
 }
 
 async function callOpenAI(key, sys, msg, maxTok = 4096) {
@@ -164,7 +165,7 @@ export default function App() {
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [logs]);
 
   const isLive = mode === "live" && apiKey && keyStatus === "valid";
-  const providerName = provider === "openai" ? "OpenAI GPT-4o" : "Claude Sonnet 4";
+  const providerName = provider === "openai" ? "OpenAI GPT-4o" : "Claude Sonnet 5.6";
 
   // ── Validate Key ───────────────────────────────────────────
   const validateKey = useCallback(async (key) => {

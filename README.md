@@ -68,7 +68,7 @@ vercel
 ## Features
 
 - **Real arXiv search** — queries the actual arXiv API (no key needed)
-- **Dual AI provider** — Claude Sonnet 4 or GPT, your choice
+- **Dual AI provider** — Claude Sonnet 5.6 or GPT, your choice
 - **6 specialized agents** — each with domain-specific system prompts
 - **Graceful fallback** — if any API call fails, that stage uses demo data
 - **Research Toolkit** — generates training scripts, dataset downloaders, configs, evaluation scripts, and a README
